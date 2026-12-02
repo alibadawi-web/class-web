@@ -251,6 +251,23 @@
       background: var(--blue-soft);
     }
     .student-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-avatar {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--avatar-color);
+      font-weight: 850;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .student-photo .profile-avatar {
+      width: 118px;
+      height: 118px;
+      margin: 18px auto;
+      font-size: 46px;
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--avatar-color) 28%, transparent);
+    }
     .student-card h3 { margin: 14px 0 5px; color: var(--text); font-size: 15px; }
     .student-card p { margin: 0; color: var(--muted); font-size: 11px; }
     .student-card-foot {
@@ -308,6 +325,7 @@
     .leader-person { display: flex; align-items: center; gap: 12px; }
     .leader-photo { width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: var(--blue-soft); }
     .leader-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .leader-photo .profile-avatar { width: 56px; height: 56px; font-size: 21px; }
     .leader-person strong { display: block; font-size: 14px; }
     .leader-person span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
     .top-skill { color: var(--text); font-size: 12px; font-weight: 750; }
@@ -352,6 +370,7 @@
     .profile-photo-wrap { margin-top: -74px; }
     .profile-photo { width: 210px; height: 210px; overflow: hidden; border: 7px solid var(--card); border-radius: 22px; background: var(--blue-soft); box-shadow: var(--shadow); }
     .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-photo .profile-avatar { width: 196px; height: 196px; font-size: 82px; }
     .profile-info { padding-top: 28px; }
     .profile-info h1 { margin: 0; color: var(--text); font-size: 38px; letter-spacing: -1.5px; }
     .profile-info .eyebrow { margin: 6px 0 0; }
@@ -419,6 +438,7 @@
       .page-heading { align-items: flex-start; flex-direction: column; }
       .student-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .student-photo { height: 125px; }
+      .student-photo .profile-avatar { width: 100px; height: 100px; margin: 12px auto; font-size: 40px; }
       .leaderboard-head { display: none; }
       .leaderboard-row { grid-template-columns: 45px 1fr 65px; padding: 10px 12px; }
       .leaderboard-row .top-skill { display: none; }
@@ -429,6 +449,7 @@
       .profile-content { grid-template-columns: 1fr; gap: 12px; padding: 0 18px 24px; }
       .profile-photo-wrap { margin-top: -60px; }
       .profile-photo { width: 150px; height: 150px; }
+      .profile-photo .profile-avatar { width: 136px; height: 136px; font-size: 58px; }
       .profile-info { padding-top: 4px; }
       .profile-info h1 { font-size: 29px; }
       .profile-facts { grid-template-columns: 1fr; }
@@ -548,6 +569,20 @@
       }
     ];
 
+    function profileAvatar(student) {
+      const colors = {
+        "Ali Badawe": "#2569bb",
+        "Salim Darwish": "#22a66f",
+        "Saleh Rez": "#f39c35",
+        "Andrew Harfoush": "#e879a9"
+      };
+      const fallbackColors = ["#6c63e8", "#12a3a3", "#d66b52", "#8a64c7", "#4c8bd8"];
+      const studentIndex = students.indexOf(student);
+      const color = colors[student.name] || fallbackColors[studentIndex % fallbackColors.length];
+      const initial = student.name.trim().charAt(0).toUpperCase();
+      return '<div class="profile-avatar" style="--avatar-color:' + color + '" role="img" aria-label="' + student.name + ' profile">' + initial + '</div>';
+    }
+
     const app = document.getElementById("app");
     const themeButton = document.getElementById("themeButton");
     const savedTheme = localStorage.getItem("bt3-theme");
@@ -638,7 +673,7 @@
           return skill.level + "%";
         }).join(" - ");
         card.innerHTML =
-          '<div class="student-photo">' + (student.photo ? '<img src="' + student.photo + '" alt="' + student.name + '" loading="lazy">' : '') + '</div>' +
+          '<div class="student-photo">' + profileAvatar(student) + '</div>' +
           '<h3>' + student.name + '</h3>' +
           (student.cardDescription ? '<p class="student-card-description">' + student.cardDescription + '</p>' : '') +
           (student.photo
@@ -677,7 +712,7 @@
               ${ranked.map(function (entry, index) {
                 return '<div class="leaderboard-row">' +
                   '<span class="rank">#' + (index + 1) + '</span>' +
-                  '<div class="leader-person"><div class="leader-photo">' + (entry.student.photo ? '<img src="' + entry.student.photo + '" alt="' + entry.student.name + '">' : '') + '</div><div><strong>' + entry.student.name + '</strong><span>Class BT3</span></div></div>' +
+                  '<div class="leader-person"><div class="leader-photo">' + profileAvatar(entry.student) + '</div><div><strong>' + entry.student.name + '</strong><span>Class BT3</span></div></div>' +
                   '<span class="top-skill">' + (entry.skill ? entry.skill.name : "Skills not provided") + '</span>' +
                   '<span class="score">' + (entry.skill ? entry.skill.level + '%' : "—") + '</span></div>';
               }).join("")}
@@ -722,7 +757,7 @@
             <article class="profile-panel">
               <div class="profile-banner"></div>
               <div class="profile-content">
-                <div class="profile-photo-wrap"><div class="profile-photo">${student.photo ? '<img src="' + student.photo + '" alt="' + student.name + '">' : ''}</div></div>
+                <div class="profile-photo-wrap"><div class="profile-photo">${profileAvatar(student)}</div></div>
                 <div class="profile-info">
                   <h1>${student.name}</h1>
                   <p class="eyebrow">Student ${index} / 9</p>
